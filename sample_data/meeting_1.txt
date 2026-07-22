@@ -1,0 +1,9 @@
+Project Nova Launch Meeting - July 15
+
+Arjun: We have decided to postpone the Project Nova launch from August 1 to August 15 because payment integration is incomplete.
+
+Meera: I will complete the Razorpay integration by July 28.
+
+Arjun: Rahul should finish security testing by August 2.
+
+Meera: Our main risk is that payment gateway approval may be delayed.

@@ -1,0 +1,11 @@
+Project Nova Follow-up - July 20
+
+Arjun: The payment integration is progressing as planned.
+
+Meera: Razorpay integration is approximately 80 percent complete.
+
+Rahul: Security testing has started but we found an authentication vulnerability.
+
+Arjun: Security must be resolved before the August 15 launch.
+
+Rahul: I will fix the authentication vulnerability by August 5.
