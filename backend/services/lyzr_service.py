@@ -119,6 +119,34 @@ class LyzrService:
 
         return structured_data
 
+    def _extract_owner(self, line: str) -> str:
+        parts = line.split(":", 1)
+        speaker = parts[0].strip() if len(parts) > 1 else ""
+        content = parts[1].strip() if len(parts) > 1 else line.strip()
+
+        # Delegated task: "Arjun: Rahul should finish..." -> owner: Rahul
+        if "should" in content.lower():
+            words = content.split()
+            for idx, w in enumerate(words):
+                if w.lower() == "should" and idx > 0:
+                    cand = words[idx - 1].strip(",. ")
+                    if cand and cand[0].isupper() and cand.lower() not in ["i", "we", "he", "she", "they", "you", "that", "this", "it"]:
+                        return cand
+
+        # First-person commitment: "Meera: I will complete..." -> owner: Meera
+        if speaker and any(w in content.lower() for w in ["i will", "i'll", "i am", "i'm"]):
+            return speaker
+
+        return "Not specified"
+
+    def _extract_deadline(self, line: str) -> str:
+        lower_line = line.lower()
+        if "by " in lower_line:
+            idx = lower_line.find("by ")
+            deadline_str = line[idx + 3:].strip(". ")
+            return deadline_str if deadline_str else "Not specified"
+        return "Not specified"
+
     def _parse_structured_json(self, response_text: str, title: str, transcript: str) -> Dict[str, Any]:
         """Parses JSON from response text or provides clean fallback extraction."""
         if response_text:
@@ -148,8 +176,8 @@ class LyzrService:
             "action_items": [
                 {
                     "task": line.strip(),
-                    "owner": "Not specified",
-                    "deadline": "Not specified",
+                    "owner": self._extract_owner(line),
+                    "deadline": self._extract_deadline(line),
                     "priority": "Medium"
                 }
                 for line in transcript.split("\n")
