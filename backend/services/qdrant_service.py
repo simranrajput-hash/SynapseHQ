@@ -176,16 +176,28 @@ class QdrantService:
             )
             return True
 
-    def search_similar_chunks(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
+    def search_similar_chunks(self, query: str, limit: int = 5, content_type_filter: Optional[str] = None) -> List[Dict[str, Any]]:
         """Performs vector similarity search against stored historical meeting memory."""
         client = self.get_client()
         query_vector = self.vectorizer.embed_texts([query])[0]
         results = []
 
+        query_filter = None
+        if content_type_filter:
+            query_filter = Filter(
+                must=[
+                    FieldCondition(
+                        key="content_type",
+                        match=MatchValue(value=content_type_filter)
+                    )
+                ]
+            )
+
         try:
             search_res = client.search(
                 collection_name=COLLECTION_NAME,
                 query_vector=query_vector,
+                query_filter=query_filter,
                 limit=limit
             )
             for res in search_res:
@@ -199,7 +211,10 @@ class QdrantService:
         except Exception as e:
             print(f"[Qdrant Search Exception]: {e}. Searching memory store.")
             scores = []
-            for item in self._memory_store:
+            store_items = self._memory_store
+            if content_type_filter:
+                store_items = [item for item in store_items if item["payload"].get("content_type") == content_type_filter]
+            for item in store_items:
                 v = item["vector"]
                 score = sum(a * b for a, b in zip(query_vector, v))
                 scores.append((score, item["payload"]))

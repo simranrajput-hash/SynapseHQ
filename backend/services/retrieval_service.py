@@ -17,6 +17,29 @@ class RetrievalService:
         """
         retrieved_chunks = self.qdrant_service.search_similar_chunks(query, limit=10)
         
+        responsibility_keywords = [
+            "responsibility",
+            "responsible",
+            "owner",
+            "assigned",
+            "action item",
+            "deadline",
+            "unresolved work",
+            "who is responsible",
+            "who owns"
+        ]
+        if any(kw in query.lower() for kw in responsibility_keywords):
+            action_item_chunks = self.qdrant_service.search_similar_chunks(query, limit=10, content_type_filter="action_item")
+            
+            seen_keys = set()
+            merged_chunks = []
+            for chunk in action_item_chunks + retrieved_chunks:
+                key = (chunk.get("meeting_id"), chunk.get("chunk_text"))
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    merged_chunks.append(chunk)
+            retrieved_chunks = merged_chunks
+
         answer = self.groq_service.generate_grounded_answer(
             query=query,
             retrieved_chunks=retrieved_chunks
