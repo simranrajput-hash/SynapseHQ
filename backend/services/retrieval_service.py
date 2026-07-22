@@ -15,7 +15,7 @@ class RetrievalService:
         3. Invoke Groq Llama with CRISPE prompt to generate grounded answer.
         4. Return grounded answer + sources + retrieval count.
         """
-        retrieved_chunks = self.qdrant_service.search_similar_chunks(query, limit=5)
+        retrieved_chunks = self.qdrant_service.search_similar_chunks(query, limit=10)
         
         answer = self.groq_service.generate_grounded_answer(
             query=query,
